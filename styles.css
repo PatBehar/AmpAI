@@ -186,5 +186,5 @@ body.menu-open .site-header::after { opacity: 1; }
 @media(min-width:1021px){.section--products .section-heading--split{position:relative}.products-copy-reserve{display:inline;visibility:hidden;pointer-events:none}.products-copy-visual{position:absolute;right:0;bottom:7px;width:calc((100% - 90px)*.4166666667);line-height:1.7}}
 @media(min-width:601px){.about-grid .about-copy{padding-top:32px;padding-bottom:16px}}
 
-/* Keep the existing contact paragraph height when the product name grows on narrow English screens. */
-@media(min-width:410px) and (max-width:450px){html[lang="en"] .contact-intro>p:not(.eyebrow){letter-spacing:-.025em}}
+/* Keep the existing contact paragraph height when the product name grows on narrow bilingual screens. */
+@media(min-width:410px) and (max-width:450px){.contact-intro>p:not(.eyebrow){letter-spacing:-.025em}}
