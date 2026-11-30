@@ -191,3 +191,7 @@ body.menu-open .site-header::after { opacity: 1; }
 
 /* V14 — consistent hero button styles and live product status. */
 .status-dot--live{background:#0B9355}
+
+/* V14 — retain V13 card footprints on narrow viewports after the copy/status changes. */
+@media(min-width:410px) and (max-width:450px){html[lang="en"] .product-card--edu .product-card__body>p:not(.product-lead){margin-bottom:calc(1.68em + 24px)}}
+@media(min-width:340px) and (max-width:375px){html[lang="es"] .product-card--edu .product-card__body>p:not(.product-lead){margin-bottom:calc(1.68em + 24px)}.product-card:has(#product-business-title) .product-card__bottom{flex-wrap:nowrap;gap:6px}.product-card:has(#product-business-title) .product-card__bottom .status{white-space:nowrap;letter-spacing:0;gap:5px}.product-card:has(#product-business-title) .product-card__bottom .text-link{white-space:nowrap;gap:4px;font-size:11px}}
