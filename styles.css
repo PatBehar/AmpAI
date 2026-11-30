@@ -188,3 +188,6 @@ body.menu-open .site-header::after { opacity: 1; }
 
 /* Keep the existing contact paragraph height when the product name grows on narrow bilingual screens. */
 @media(min-width:410px) and (max-width:450px){.contact-intro>p:not(.eyebrow){letter-spacing:-.025em}}
+
+/* V14 — consistent hero button styles and live product status. */
+.status-dot--live{background:#0B9355}

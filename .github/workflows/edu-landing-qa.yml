@@ -14,8 +14,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
         with:
-          ref: 2689e83c24f57e7b06fc3ed07761aec029bbbb78
-          path: baseline-v12
+          ref: 63e0cc79a888e41a850e4d277ddcde2667e84825
+          path: baseline-v13
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -24,7 +24,7 @@ jobs:
       - name: Responsive bilingual and functional QA (no email sent)
         run: |
           python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/ampai-server.log 2>&1 &
-          python3 -m http.server 4174 --bind 127.0.0.1 --directory baseline-v12 >/tmp/ampai-baseline.log 2>&1 &
+          python3 -m http.server 4174 --bind 127.0.0.1 --directory baseline-v13 >/tmp/ampai-baseline.log 2>&1 &
           mkdir -p evidence
           node --input-type=module <<'NODE'
           import { chromium } from 'playwright';
@@ -55,6 +55,12 @@ jobs:
               for(const lang of ['en','es']){
                 await page.locator('[data-language="'+lang+'"]').click();
                 assert.equal(await page.locator('html').getAttribute('lang'),lang);
+                const heroColors=await page.locator('.hero-actions .button').evaluateAll(es=>es.map(e=>{const s=getComputedStyle(e);return [s.backgroundColor,s.color,s.borderColor].join('|')}));
+                assert.equal(new Set(heroColors).size,1,'hero buttons match');
+                const statuses=await page.locator('#products .product-card__bottom .status').allTextContents();
+                assert.deepEqual(statuses.map(s=>s.trim()),lang==='es'?['MVP EN VALIDACIÓN PRIVADA','ACTIVO','MVP EN VALIDACIÓN PRIVADA']:['PRIVATE MVP VALIDATION','LIVE','PRIVATE MVP VALIDATION']);
+                assert.equal((await page.locator('#edu .edu-head .status').textContent()).trim(),lang==='es'?'ACTIVO · PILOTOS ESCOLARES':'LIVE · SCHOOL PILOTS');
+                assert.equal((await page.locator('#business .business-head .status').textContent()).trim(),lang==='es'?'MVP EN VALIDACIÓN PRIVADA':'PRIVATE MVP VALIDATION');
                 await prior.locator('[data-language="'+lang+'"]').click();
                 await Promise.all([page.evaluate(()=>document.fonts.ready),prior.evaluate(()=>document.fonts.ready)]);
                 const capture=async p=>p.evaluate(()=>{
