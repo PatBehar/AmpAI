@@ -2,7 +2,7 @@ name: AmpAI landing | Edu responsive QA
 on:
   push:
     branches: [feat/ampai-landing-v3-cloudflare]
-    paths: [index.html, styles.css, script.js, .github/workflows/edu-landing-qa.yml]
+    paths: [index.html, styles.css, script.js, assets/favicon-white.svg, assets/favicon-*.png, favicon.ico, .github/workflows/edu-landing-qa.yml]
   workflow_dispatch:
 permissions:
   contents: read
@@ -35,12 +35,22 @@ jobs:
               page.on('response',r=>{if(r.status()>=400 && r.url().includes('127.0.0.1'))badResponses.push(r.url()+': '+r.status())});
               await page.goto('http://127.0.0.1:4173/',{waitUntil:'networkidle'});
               assert.equal(await page.locator('.product-card').count(),3);
+              assert.equal(await page.locator('.hero-footnote').innerText(),'');
+              assert.equal(await page.locator('.section-topline .layout-spacer').innerText(),'');
+              assert.match(await page.locator('link[rel="icon"][type="image/svg+xml"]').getAttribute('href'),/favicon-white\.svg/);
+              const favicon=await page.request.get('http://127.0.0.1:4173/assets/favicon-white.svg');
+              assert.ok(favicon.ok());assert.match(await favicon.text(),/<rect[^>]+fill="#FFFFFF"/);
+              for(const n of [16,32,48]){const r=await page.request.get('http://127.0.0.1:4173/assets/favicon-'+n+'.png');assert.ok(r.ok());assert.equal((await r.body())[25],2,'favicon PNG opaque RGB');}
+
               assert.equal(await page.locator('#edu .edu-role').count(),3);
               assert.equal(await page.locator('#edu .edu-level-grid>div').count(),4);
-              assert.equal(await page.locator('#contact-interest option[value="AmpAI Edu"]').count(),1);
+              assert.equal(await page.locator('#contact-interest option[value="AmpAI Student"]').count(),1);
               for(const lang of ['en','es']){
                 await page.locator('[data-language="'+lang+'"]').click();
                 assert.equal(await page.locator('html').getAttribute('lang'),lang);
+                assert.match(await page.locator('#product-edu-title').innerText(),/AmpAI Student/);
+                assert.match(await page.locator('#edu .eyebrow').first().innerText(),/AMPAI STUDENT/);
+                assert.match(await page.locator('#edu .business-head>div:last-child>p').innerText(),/AmpAI Student/);
                 assert.match(await page.locator('#edu h2').innerText(),lang==='es'?/Prepara a los estudiantes/:/Prepare students/);
                 assert.match(await page.locator('#edu .edu-role').first().innerText(),lang==='es'?/Aplicación del estudiante/:/Student App/);
                 assert.match(await page.locator('#edu .edu-role').last().innerText(),lang==='es'?/Portal de familias/:/Parent Portal/);
@@ -69,7 +79,7 @@ jobs:
                 await page.waitForTimeout(120);
                 assert.equal(await page.locator('.site-header').evaluate(e=>getComputedStyle(e,'::after').opacity),'1');
                 await page.locator('#edu [data-interest]').click();
-                assert.equal(await page.locator('#contact-interest').inputValue(),'AmpAI Edu');
+                assert.equal(await page.locator('#contact-interest').inputValue(),'AmpAI Student');
                 if(width<=1020){
                   await page.locator('[data-menu-toggle]').click();
                   assert.equal(await page.locator('[data-menu-toggle]').getAttribute('aria-expanded'),'true');
@@ -77,6 +87,7 @@ jobs:
                   assert.equal(await page.locator('[data-menu-toggle]').getAttribute('aria-expanded'),'false');
                 }
                 if([1440,1024,768,390,360].includes(width)){
+                  await page.locator('#about').screenshot({path:'evidence/about-'+width+'-'+lang+'.png'});
                   await page.locator('#products').screenshot({path:'evidence/products-'+width+'-'+lang+'.png'});
                   await page.locator('#edu').screenshot({path:'evidence/edu-'+width+'-'+lang+'.png'});
                   if(width===1440||width===390){await page.evaluate(()=>window.scrollTo(0,0));await page.screenshot({path:'evidence/hero-'+width+'-'+lang+'.png'});}
@@ -87,7 +98,7 @@ jobs:
               await page.route('https://formsubmit.co/ajax/**',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({success:'true'})}));
               await page.locator('#contact-name').fill('QA synthetic');
               await page.locator('#contact-email').fill('qa@example.invalid');
-              await page.locator('#contact-interest').selectOption('AmpAI Edu');
+              await page.locator('#contact-interest').selectOption('AmpAI Student');
               await page.locator('#contact-message').fill('Synthetic test only: intercepted by browser.');
               await page.locator('[data-contact-submit]').click();
               await page.locator('[data-contact-status][data-status="success"]').waitFor();

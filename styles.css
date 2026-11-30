@@ -179,3 +179,8 @@ body.menu-open .site-header::after { opacity: 1; }
 @media(max-width:1100px) and (min-width:901px){.product-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.product-grid>.product-card:last-child{grid-column:1/-1;width:calc((100% - 17px)/2);justify-self:center}}
 @media(max-width:900px){.product-grid{grid-template-columns:1fr;max-width:650px;margin-inline:auto}.edu-role-grid{grid-template-columns:1fr}.edu-role{padding:23px}.edu-level-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.edu-bottom{align-items:flex-start;flex-direction:column;gap:19px}.edu-head{grid-template-columns:1fr;gap:18px}.edu-head h2{font-size:clamp(43px,8vw,64px)}}
 @media(max-width:600px){.hero-actions{grid-template-columns:1fr;max-width:none;gap:9px}.hero-actions .button{min-height:47px;padding-inline:18px}.product-card__visual{height:245px;margin:11px 14px 0}.product-card__body{padding:23px 20px 21px}.edu-head h2{font-size:clamp(41px,10vw,58px)}.edu-role-grid{gap:12px}.edu-level-grid{gap:10px}.edu-level-grid>div{padding:14px}.edu-bottom>.button{width:100%;white-space:normal}.edu-preview{width:min(91%,335px)}}
+
+/* V13 — scoped polish. Preserve original section footprints and all unrelated styles. */
+.layout-spacer{visibility:hidden;pointer-events:none}
+@media(min-width:1021px){.section--products .section-heading--split>p{flex:0 0 calc((100% - 90px)*.4166666667);max-width:none;line-height:1.7;margin-bottom:8px}}
+@media(min-width:601px){.about-grid .about-copy{padding-top:32px;padding-bottom:16px}}
