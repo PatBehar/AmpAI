@@ -31,7 +31,7 @@ jobs:
           import assert from 'node:assert/strict';
           import fs from 'node:fs';
           const browser=await chromium.launch({headless:true});
-          const reports=[];
+          const reports=[],geometryFailures=[];
           try {
             for(const width of [1440,1280,1100,1024,900,768,430,390,360]){
               const page=await browser.newPage({viewport:{width,height:width>900?900:844},reducedMotion:'reduce'});
@@ -72,7 +72,7 @@ jobs:
                 }
                 fs.writeFileSync('evidence/layout-diff-'+width+'-'+lang+'.json',JSON.stringify(deltas,null,2));
                 console.log('GEOMETRY',width,lang,JSON.stringify(deltas));
-                assert.deepEqual(deltas,[],width+' '+lang+' unaffected layout must remain at baseline (2px tolerance)');
+                if(deltas.length)geometryFailures.push({width,lang,deltas});
                 assert.match(await page.locator('#product-edu-title').innerText(),/AmpAI Student/);
                 assert.match(await page.locator('#edu .eyebrow').first().innerText(),/AMPAI STUDENT/);
                 assert.match(await page.locator('#edu .business-head>div:last-child>p').innerText(),/AmpAI Student/);
@@ -135,6 +135,7 @@ jobs:
             fs.writeFileSync('evidence/report.json',JSON.stringify(reports,null,2));
             await browser.close();
           }
+          assert.deepEqual(geometryFailures,[],'Unaffected layout must remain at baseline (2px tolerance)');
           console.log('PASS: '+reports.length+' responsive language cases, navigation, CTA, assets, form intercepted, scroll reveal and alignment.');
           NODE
       - uses: actions/upload-artifact@v4
