@@ -12,6 +12,10 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: 2689e83c24f57e7b06fc3ed07761aec029bbbb78
+          path: baseline-v12
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -20,6 +24,7 @@ jobs:
       - name: Responsive bilingual and functional QA (no email sent)
         run: |
           python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/ampai-server.log 2>&1 &
+          python3 -m http.server 4174 --bind 127.0.0.1 --directory baseline-v12 >/tmp/ampai-baseline.log 2>&1 &
           mkdir -p evidence
           node --input-type=module <<'NODE'
           import { chromium } from 'playwright';
@@ -35,8 +40,8 @@ jobs:
               page.on('response',r=>{if(r.status()>=400 && r.url().includes('127.0.0.1'))badResponses.push(r.url()+': '+r.status())});
               await page.goto('http://127.0.0.1:4173/',{waitUntil:'networkidle'});
               assert.equal(await page.locator('.product-card').count(),3);
-              assert.equal(await page.locator('.hero-footnote').innerText(),'');
-              assert.equal(await page.locator('.section-topline .layout-spacer').innerText(),'');
+              assert.equal((await page.locator('.hero-footnote').textContent()).trim(),'');
+              assert.equal((await page.locator('.section-topline .layout-spacer').textContent()).trim(),'');
               assert.match(await page.locator('link[rel="icon"][type="image/svg+xml"]').getAttribute('href'),/favicon-white\.svg/);
               const favicon=await page.request.get('http://127.0.0.1:4173/assets/favicon-white.svg');
               assert.ok(favicon.ok());assert.match(await favicon.text(),/<rect[^>]+fill="#FFFFFF"/);
@@ -45,9 +50,29 @@ jobs:
               assert.equal(await page.locator('#edu .edu-role').count(),3);
               assert.equal(await page.locator('#edu .edu-level-grid>div').count(),4);
               assert.equal(await page.locator('#contact-interest option[value="AmpAI Student"]').count(),1);
+              const prior=await browser.newPage({viewport:{width,height:width>900?900:844},reducedMotion:'reduce'});
+              await prior.goto('http://127.0.0.1:4174/',{waitUntil:'networkidle'});
               for(const lang of ['en','es']){
                 await page.locator('[data-language="'+lang+'"]').click();
                 assert.equal(await page.locator('html').getAttribute('lang'),lang);
+                await prior.locator('[data-language="'+lang+'"]').click();
+                await Promise.all([page.evaluate(()=>document.fonts.ready),prior.evaluate(()=>document.fonts.ready)]);
+                const capture=async p=>p.evaluate(()=>{
+                  const selectors=['.hero','#hero-title','.hero-lead','.hero-actions','.hero-mark img','#products','#products-title','.product-grid','.product-card__visual','#approach','#mobile','#edu','#business','#about','.about-grid h2','#contact','.ampai-contact-form','.site-footer'];
+                  const out={};
+                  for(const selector of selectors){
+                    out[selector]=[...document.querySelectorAll(selector)].map(e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y+scrollY,w:r.width,h:r.height}});
+                  }
+                  return out;
+                });
+                const before=await capture(prior),after=await capture(page),deltas=[];
+                for(const selector of Object.keys(before)){
+                  assert.equal(before[selector].length,after[selector].length,selector+' structural count');
+                  before[selector].forEach((a,i)=>{const b=after[selector][i];for(const k of ['x','y','w','h'])if(Math.abs(a[k]-b[k])>2)deltas.push({selector,index:i,metric:k,before:a[k],after:b[k],delta:b[k]-a[k]});});
+                }
+                fs.writeFileSync('evidence/layout-diff-'+width+'-'+lang+'.json',JSON.stringify(deltas,null,2));
+                console.log('GEOMETRY',width,lang,JSON.stringify(deltas));
+                assert.deepEqual(deltas,[],width+' '+lang+' unaffected layout must remain at baseline (2px tolerance)');
                 assert.match(await page.locator('#product-edu-title').innerText(),/AmpAI Student/);
                 assert.match(await page.locator('#edu .eyebrow').first().innerText(),/AMPAI STUDENT/);
                 assert.match(await page.locator('#edu .business-head>div:last-child>p').innerText(),/AmpAI Student/);
@@ -103,6 +128,7 @@ jobs:
               await page.locator('[data-contact-submit]').click();
               await page.locator('[data-contact-status][data-status="success"]').waitFor();
               assert.deepEqual(errors,[],width+' JS errors');assert.deepEqual(badResponses,[],width+' broken assets');
+              await prior.close();
               await page.close();
             }
           } finally {
