@@ -182,5 +182,6 @@ body.menu-open .site-header::after { opacity: 1; }
 
 /* V13 — scoped polish. Preserve original section footprints and all unrelated styles. */
 .layout-spacer{visibility:hidden;pointer-events:none}
-@media(min-width:1021px){.section--products .section-heading--split>p{flex:0 0 calc((100% - 90px)*.4166666667);max-width:none;line-height:1.7;margin-bottom:8px}}
+.products-copy-reserve{display:none}
+@media(min-width:1021px){.section--products .section-heading--split{position:relative}.products-copy-reserve{display:inline;visibility:hidden;pointer-events:none}.products-copy-visual{position:absolute;right:0;bottom:7px;width:calc((100% - 90px)*.4166666667);line-height:1.7}}
 @media(min-width:601px){.about-grid .about-copy{padding-top:32px;padding-bottom:16px}}
